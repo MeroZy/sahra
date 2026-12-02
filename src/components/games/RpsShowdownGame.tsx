@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { APP_CONFIG, type PersonaId } from '@/lib/constants';
 import { useGameChannel } from '@/hooks/useGameChannel';
@@ -46,6 +46,8 @@ export function RpsShowdownGame({
   const [state, setState] = useState<RpsState>(INITIAL_STATE);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [revealedRound, setRevealedRound] = useState<number>(0);
+  const onWinRef = useRef(onWin);
+  onWinRef.current = onWin;
 
   const { broadcastState } = useGameChannel<RpsState>({
     gameId: 'rps-showdown',
@@ -70,7 +72,7 @@ export function RpsShowdownGame({
       const winner = computeRpsWinner(state.moves.p1!, state.moves.p2!);
       if (winner !== 'draw') {
         triggerHeartShower(20);
-        onWin?.(winner);
+        onWinRef.current?.(winner);
       }
     }, 1650);
     return () => {
@@ -78,7 +80,7 @@ export function RpsShowdownGame({
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [bothPicked, revealedRound, state.roundId, state.moves.p1, state.moves.p2, onWin]);
+  }, [bothPicked, revealedRound, state.roundId, state.moves.p1, state.moves.p2]);
 
   function pickMove(move: Move) {
     if (state.moves[persona]) return;

@@ -40,6 +40,15 @@ interface MemoryState {
   scores: Record<PersonaId, number>;
 }
 
+function createInitialDeck(): MemoryCard[] {
+  const order = [0, 3, 5, 1, 7, 2, 4, 6, 2, 7, 0, 4, 6, 1, 5, 3];
+  return order.map((iconIdx, uid) => ({
+    uid,
+    iconId: CARD_ICONS[iconIdx].id,
+    matchedBy: null,
+  }));
+}
+
 function createShuffledDeck(): MemoryCard[] {
   const pairs = [...CARD_ICONS, ...CARD_ICONS].map((item, idx) => ({
     uid: idx,
@@ -54,7 +63,7 @@ function createShuffledDeck(): MemoryCard[] {
 }
 
 const INITIAL_STATE: MemoryState = {
-  cards: createShuffledDeck(),
+  cards: createInitialDeck(),
   flippedIndices: [],
   turn: 'p1',
   scores: { p1: 0, p2: 0 },

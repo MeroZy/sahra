@@ -144,7 +144,8 @@ export function DuoDrawingGame({
   function startNewRound() {
     clearCanvas();
     broadcastEvent('clear');
-    const nextWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const pool = WORDS.filter((w) => w !== state.secretWord);
+    const nextWord = pool[Math.floor(Math.random() * pool.length)] || WORDS[0];
     const next: DrawingState = {
       drawer: state.drawer === 'p1' ? 'p2' : 'p1',
       secretWord: nextWord,

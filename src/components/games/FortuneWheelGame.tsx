@@ -31,13 +31,7 @@ const INITIAL_STATE: WheelState = {
   answers: { p1: '', p2: '' },
 };
 
-export function FortuneWheelGame({
-  persona,
-  onWin,
-}: {
-  persona: PersonaId;
-  onWin?: (winner: PersonaId) => void;
-}) {
+export function FortuneWheelGame({ persona }: { persona: PersonaId }) {
   const [state, setState] = useState<WheelState>(INITIAL_STATE);
   const [myDraft, setMyDraft] = useState('');
 
@@ -52,10 +46,15 @@ export function FortuneWheelGame({
 
   function spinWheel() {
     if (state.spinning) return;
-    const nextIdx = Math.floor(Math.random() * PROMPTS.length);
+    let nextIdx = Math.floor(Math.random() * PROMPTS.length);
+    if (PROMPTS.length > 1 && nextIdx === state.promptIndex) {
+      nextIdx = (nextIdx + 1) % PROMPTS.length;
+    }
+
     const segmentAngle = 360 / PROMPTS.length;
-    const extraSpins = 360 * 4;
-    const nextRotation = state.rotation + extraSpins + (360 - nextIdx * segmentAngle);
+    const baseTurns = Math.ceil(state.rotation / 360) * 360 + 360 * 5;
+    const targetOffset = 360 - (nextIdx * segmentAngle + segmentAngle / 2);
+    const nextRotation = baseTurns + targetOffset;
 
     const spinningState: WheelState = {
       promptIndex: nextIdx,
@@ -73,13 +72,12 @@ export function FortuneWheelGame({
       setState(settled);
       broadcastState(settled);
       triggerHeartShower(16);
-      onWin?.(persona);
-    }, 2200);
+    }, 2250);
   }
 
   function submitAnswer(e: React.FormEvent) {
     e.preventDefault();
-    if (!myDraft.trim()) return;
+    if (!myDraft.trim() || state.spinning) return;
     const next: WheelState = {
       ...state,
       answers: {
@@ -90,6 +88,8 @@ export function FortuneWheelGame({
     setState(next);
     broadcastState(next);
   }
+
+  const showPrompt = !state.spinning && state.promptIndex !== null;
 
   return (
     <div className="space-y-5">
@@ -112,34 +112,47 @@ export function FortuneWheelGame({
 
       {/* Wheel Visual */}
       <div className="flex flex-col items-center gap-5 py-2">
-        <div className="relative flex h-52 w-52 items-center justify-center">
-          <div className="absolute -top-2 z-10 h-4 w-4 rotate-45 rounded-sm bg-velvetGold-300 shadow-glowGold" />
+        <div className="relative flex h-56 w-56 items-center justify-center">
+          {/* Top Pointer */}
+          <div className="absolute -top-2.5 z-10 h-0 w-0 border-x-[10px] border-t-[16px] border-x-transparent border-t-velvetGold-300 drop-shadow-[0_2px_6px_rgba(247,204,142,0.7)]" />
+
           <div
-            className="flex h-full w-full items-center justify-center rounded-full border-4 border-velvetGold-400/50 shadow-glowRose transition-transform duration-[2200ms] ease-out"
+            className="relative flex h-full w-full items-center justify-center rounded-full border-4 border-velvetGold-400/60 shadow-glowRose transition-transform duration-[2200ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
               transform: `rotate(${state.rotation}deg)`,
               background:
-                'conic-gradient(from 0deg, #381E2E 0deg 45deg, #24111B 45deg 90deg, #4B2337 90deg 135deg, #24111B 135deg 180deg, #381E2E 180deg 225deg, #24111B 225deg 270deg, #4B2337 270deg 315deg, #24111B 315deg 360deg)',
+                'conic-gradient(from 0deg, #592C49 0deg 45deg, #381B2E 45deg 90deg, #743459 90deg 135deg, #381B2E 135deg 180deg, #592C49 180deg 225deg, #381B2E 225deg 270deg, #743459 270deg 315deg, #381B2E 315deg 360deg)',
             }}
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-velvetGold-300/60 bg-espresso-950 text-velvetGold-300">
+            {/* Segment spokes */}
+            {[0, 45, 90, 135].map((deg) => (
+              <span
+                key={deg}
+                className="pointer-events-none absolute inset-y-0 left-1/2 w-[1px] -translate-x-1/2 bg-velvetGold-300/25"
+                style={{ transform: `translateX(-50%) rotate(${deg}deg)` }}
+              />
+            ))}
+
+            <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border-2 border-velvetGold-300/70 bg-espresso-950 text-velvetGold-300 shadow-glowGold">
               <Sparkles className="h-5 w-5" />
             </div>
           </div>
         </div>
 
-        {/* Prompt Display */}
+        {/* Prompt Display — hidden until wheel stops */}
         <div className="w-full rounded-2xl border border-roseGold-400/25 bg-espresso-950/75 p-4 text-center">
           <p className="font-poetic text-lg font-bold text-cream-100">
-            {state.promptIndex !== null
-              ? PROMPTS[state.promptIndex]
-              : 'اضغطوا "لف العجلة" عشان يطلع سؤال أو تحدي'}
+            {state.spinning
+              ? 'العجلة بتلف... استنوا النتيجة ✨'
+              : showPrompt && state.promptIndex !== null
+                ? PROMPTS[state.promptIndex]
+                : 'اضغطوا "لف العجلة" عشان يطلع سؤال أو تحدي'}
           </p>
         </div>
       </div>
 
-      {/* Synced Answers */}
-      {state.promptIndex !== null && (
+      {/* Synced Answers — shown only after wheel settles */}
+      {showPrompt && (
         <div className="space-y-3">
           <form onSubmit={submitAnswer} className="flex gap-2">
             <input

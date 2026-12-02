@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   CircleDot,
   Dices,
@@ -76,13 +76,13 @@ export default function GamesHubPage() {
     safeSetStorage('sahra_active_game', id);
   }
 
-  function handleWin(winner: PersonaId) {
+  const handleWin = useCallback((winner: PersonaId) => {
     setScores((prev) => {
       const next = { ...prev, [winner]: prev[winner] + 1 };
       safeSetStorage('sahra_game_scores', JSON.stringify(next));
       return next;
     });
-  }
+  }, []);
 
   return (
     <SectionSkeleton
@@ -144,9 +144,7 @@ export default function GamesHubPage() {
 
         {/* Active Game Stage */}
         <div className="lounge-surface-rose rounded-3xl p-5 sm:p-6">
-          {activeGame === 'wheel' && (
-            <FortuneWheelGame persona={persona} onWin={handleWin} />
-          )}
+          {activeGame === 'wheel' && <FortuneWheelGame persona={persona} />}
           {activeGame === 'drawing' && (
             <DuoDrawingGame persona={persona} onWin={handleWin} />
           )}
