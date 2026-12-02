@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #130A10;
+  --bg-elevated: #1E1019;
+  --bg-hover: #2A1622;
+  --text-primary: #FDF4F5;
+  --text-secondary: #C9AEB7;
+  --text-muted: #8E6F7B;
+  --accent-rose: #F28CA4;
+  --accent-gold: #F4C584;
+  --border-hairline: rgba(242, 140, 164, 0.14);
+  --border-rose: rgba(242, 140, 164, 0.34);
+  --border-gold: rgba(244, 197, 132, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(64rem 42rem at 12% -8%, rgba(226, 108, 137, 0.16), transparent 60%),
+    radial-gradient(54rem 38rem at 88% 12%, rgba(244, 197, 132, 0.11), transparent 62%),
+    radial-gradient(52rem 36rem at 50% 102%, rgba(184, 75, 104, 0.14), transparent 62%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Warm candlelit velvet glass */
+.lounge-surface {
+  background: linear-gradient(
+    155deg,
+    rgba(42, 22, 34, 0.78) 0%,
+    rgba(25, 13, 21, 0.9) 100%
+  );
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    0 24px 60px -18px rgba(6, 2, 5, 0.75),
+    inset 0 1px 0 rgba(253, 244, 245, 0.07);
+  backdrop-filter: blur(18px);
+}
+
+.lounge-surface-rose {
+  background: linear-gradient(
+    155deg,
+    rgba(56, 25, 42, 0.75) 0%,
+    rgba(28, 13, 23, 0.92) 100%
+  );
+  border: 1px solid rgba(242, 140, 164, 0.22);
+  box-shadow:
+    0 24px 60px -18px rgba(6, 2, 5, 0.75),
+    0 0 42px -18px rgba(242, 140, 164, 0.22),
+    inset 0 1px 0 rgba(251, 188, 201, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes twinkleStar {
+  0%, 100% {
+    opacity: 0.18;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes floatHeartUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(1.15);
+  }
+}
+
+@keyframes riseHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) scale(0.7) rotate(-6deg);
+  }
+  15% {
+    opacity: 0.72;
+  }
+  65% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-112vh) translateX(var(--drift-x, 24px)) scale(1.12) rotate(12deg);
+  }
+}
+
+@keyframes burstHeart {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--burst-x, 0px) * 0.25), calc(-50% + var(--burst-y, -40px) * 0.25)) scale(1.15) rotate(var(--burst-rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--burst-x, 0px)), calc(-50% + var(--burst-y, -60px))) scale(0.85) rotate(var(--burst-rot, 0deg));
+  }
+}
+
+@keyframes showerHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(108vh) translateX(var(--sway-x, 30px)) rotate(320deg) scale(1.08);
+  }
+}
+
+.animate-gentle-pulse {
+  animation: gentlePulse 3.6s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkleStar 4.4s ease-in-out infinite;
+}
+
+.animate-float-heart {
+  animation: floatHeartUp 1.5s ease-out forwards;
+}
+
+.animate-rise-heart {
+  animation: riseHeart linear infinite;
+}
+
+.animate-burst-heart {
+  animation: burstHeart 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-shower-heart {
+  animation: showerHeart ease-in forwards;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-rose);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #130A10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #381E2E;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4E2940;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
