@@ -182,18 +182,18 @@ export function AuthGate() {
     >
       <div className="w-full max-w-md space-y-5">
         {/* Romantic Crest & Header */}
-        <div className="gate-stagger text-center space-y-3">
+        <div className="gate-stagger text-center space-y-4">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-roseGold-400/35 bg-gradient-to-br from-roseGold-400/20 to-velvetGold-400/15 shadow-glowRose">
             <Heart className="h-6 w-6 fill-roseGold-400 text-roseGold-300 animate-gentle-pulse" />
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-roseGold-400/25 bg-roseGold-400/10 px-3.5 py-1 text-xs font-medium text-roseGold-300">
               <span>{APP_CONFIG.partners.p1.displayName}</span>
               <Heart className="h-3 w-3 fill-roseGold-400 text-roseGold-400" />
               <span>{APP_CONFIG.partners.p2.displayName}</span>
             </div>
-            <h1 className="font-poetic text-5xl font-bold tracking-tight text-cream-100 sm:text-6xl">
+            <h1 className="pt-1 pb-1 font-poetic text-5xl font-bold leading-[1.45] text-cream-100 sm:text-6xl">
               {APP_CONFIG.appName}
             </h1>
             <p className="font-display text-xs italic tracking-[0.2em] text-velvetGold-300/80 uppercase">

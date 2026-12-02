@@ -78,8 +78,8 @@ export function DashboardShell({ section, children }: DashboardShellProps) {
               <span className="flex h-9 w-9 items-center justify-center rounded-full border border-roseGold-400/35 bg-gradient-to-br from-roseGold-400/20 to-velvetGold-400/15 text-roseGold-300 shadow-glowRose">
                 <Heart className="h-4 w-4 fill-roseGold-400/80" />
               </span>
-              <div className="leading-tight">
-                <span className="block font-poetic text-xl font-bold tracking-tight text-cream-100">
+              <div className="flex flex-col gap-0.5">
+                <span className="block font-poetic text-xl font-bold leading-[1.35] text-cream-100">
                   {APP_CONFIG.appName}
                 </span>
                 <span className="hidden font-display text-[10px] italic tracking-wider text-roseGold-300/75 sm:block">
