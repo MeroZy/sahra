@@ -20,6 +20,7 @@ import {
 } from '@/lib/constants';
 import { clearClientAuth, readClientPersona } from '@/lib/client-auth';
 import { formatSectionLabel, useSitePresence } from '@/lib/presence';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 interface DashboardShellProps {
   section: 'dashboard' | 'cinema' | 'bucket-list' | 'games' | 'scratch' | 'soccer-pool';
@@ -136,8 +137,9 @@ export function DashboardShell({ section, children }: DashboardShellProps) {
             })}
           </nav>
 
-          {/* Self Identity + Logout */}
+          {/* Self Identity + Theme Toggle + Logout */}
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <div
               className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold"
               style={{

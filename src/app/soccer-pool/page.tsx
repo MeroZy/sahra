@@ -340,13 +340,13 @@ export default function SoccerPoolPage() {
           ctx.beginPath();
           ctx.arc(b.position.x, b.position.y, r, 0, Math.PI * 2);
           if (snap.team === 'p1') {
-            ctx.fillStyle = APP_CONFIG.partners.p1.accentHex;
+            ctx.fillStyle = '#F7CC8E';
             ctx.fill();
             ctx.lineWidth = 2.5;
             ctx.strokeStyle = '#FDF4F5';
             ctx.stroke();
           } else if (snap.team === 'p2') {
-            ctx.fillStyle = APP_CONFIG.partners.p2.accentHex;
+            ctx.fillStyle = '#F594AD';
             ctx.fill();
             ctx.lineWidth = 2.5;
             ctx.strokeStyle = '#FDF4F5';

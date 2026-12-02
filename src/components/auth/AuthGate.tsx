@@ -16,6 +16,7 @@ import { APP_CONFIG, type PersonaId } from '@/lib/constants';
 import { hasStoredClientSession, persistClientAuth } from '@/lib/client-auth';
 import { triggerHeartShower } from '@/lib/romantic-effects';
 import { LiveCounter } from '@/components/ui/LiveCounter';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 gsap.registerPlugin(useGSAP);
 
@@ -180,6 +181,9 @@ export function AuthGate() {
       ref={rootRef}
       className="relative flex min-h-screen flex-col items-center justify-center px-4 py-6"
     >
+      <div className="fixed top-4 left-4 z-30">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md space-y-4">
         {/* Romantic Crest & Header */}
         <div className="gate-stagger text-center space-y-3">
@@ -239,14 +243,13 @@ export function AuthGate() {
                     }}
                     className={`group relative flex items-center justify-center gap-2 rounded-2xl border px-4 py-3.5 transition-all duration-200 ${
                       selected
-                        ? 'bg-espresso-800/95 shadow-lg'
+                        ? `bg-espresso-800/95 ${id === 'p1' ? 'shadow-glowGold' : 'shadow-glowRose'}`
                         : 'border-roseGold-400/15 bg-espresso-950/60 hover:border-roseGold-400/35 hover:bg-espresso-900/80'
                     }`}
                     style={
                       selected
                         ? {
                             borderColor: partner.accentHex,
-                            boxShadow: `0 0 28px -8px ${partner.accentHex}70`,
                           }
                         : undefined
                     }

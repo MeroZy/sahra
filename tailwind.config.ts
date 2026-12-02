@@ -10,27 +10,27 @@ const config: Config = {
     extend: {
       colors: {
         espresso: {
-          950: '#130A10',
-          900: '#1E1019',
-          800: '#2A1622',
-          700: '#381E2E',
+          950: 'rgb(var(--rgb-espresso-950) / <alpha-value>)',
+          900: 'rgb(var(--rgb-espresso-900) / <alpha-value>)',
+          800: 'rgb(var(--rgb-espresso-800) / <alpha-value>)',
+          700: 'rgb(var(--rgb-espresso-700) / <alpha-value>)',
         },
         cream: {
-          100: '#FDF4F5',
-          200: '#ECDADF',
-          400: '#C9AEB7',
-          600: '#8E6F7B',
+          100: 'rgb(var(--rgb-cream-100) / <alpha-value>)',
+          200: 'rgb(var(--rgb-cream-200) / <alpha-value>)',
+          400: 'rgb(var(--rgb-cream-400) / <alpha-value>)',
+          600: 'rgb(var(--rgb-cream-600) / <alpha-value>)',
         },
         roseGold: {
-          300: '#FBBCC9',
-          400: '#F28CA4',
-          500: '#E26C89',
-          600: '#B84B68',
+          300: 'rgb(var(--rgb-rose-300) / <alpha-value>)',
+          400: 'rgb(var(--rgb-rose-400) / <alpha-value>)',
+          500: 'rgb(var(--rgb-rose-500) / <alpha-value>)',
+          600: 'rgb(var(--rgb-rose-600) / <alpha-value>)',
         },
         velvetGold: {
-          300: '#FCE0B2',
-          400: '#F4C584',
-          500: '#D99E57',
+          300: 'rgb(var(--rgb-gold-300) / <alpha-value>)',
+          400: 'rgb(var(--rgb-gold-400) / <alpha-value>)',
+          500: 'rgb(var(--rgb-gold-500) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -40,9 +40,9 @@ const config: Config = {
         display: ['var(--font-playfair)', 'var(--font-amiri)', 'serif'],
       },
       boxShadow: {
-        lounge: '0 24px 60px -18px rgba(8, 2, 6, 0.78)',
-        glowRose: '0 0 40px -8px rgba(242, 140, 164, 0.35)',
-        glowGold: '0 0 36px -8px rgba(244, 197, 132, 0.32)',
+        lounge: '0 22px 55px -18px rgba(18, 5, 13, 0.55)',
+        glowRose: '0 0 36px -6px rgba(244, 146, 170, 0.36)',
+        glowGold: '0 0 34px -6px rgba(246, 202, 138, 0.34)',
       },
       borderRadius: {
         '2xl': '1.25rem',
