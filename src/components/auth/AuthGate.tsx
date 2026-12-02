@@ -178,25 +178,25 @@ export function AuthGate() {
   return (
     <div
       ref={rootRef}
-      className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10"
+      className="relative flex min-h-screen flex-col items-center justify-center px-4 py-6"
     >
-      <div className="w-full max-w-md space-y-5">
+      <div className="w-full max-w-md space-y-4">
         {/* Romantic Crest & Header */}
-        <div className="gate-stagger text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-roseGold-400/35 bg-gradient-to-br from-roseGold-400/20 to-velvetGold-400/15 shadow-glowRose">
-            <Heart className="h-6 w-6 fill-roseGold-400 text-roseGold-300 animate-gentle-pulse" />
+        <div className="gate-stagger text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-roseGold-400/35 bg-gradient-to-br from-roseGold-400/20 to-velvetGold-400/15 shadow-glowRose">
+            <Heart className="h-5 w-5 fill-roseGold-400 text-roseGold-300 animate-gentle-pulse" />
           </div>
 
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-roseGold-400/25 bg-roseGold-400/10 px-3.5 py-1 text-xs font-medium text-roseGold-300">
+          <div className="flex flex-col items-center">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-roseGold-400/25 bg-roseGold-400/10 px-3.5 py-1 text-xs font-medium text-roseGold-300">
               <span>{APP_CONFIG.partners.p1.displayName}</span>
               <Heart className="h-3 w-3 fill-roseGold-400 text-roseGold-400" />
               <span>{APP_CONFIG.partners.p2.displayName}</span>
             </div>
-            <h1 className="pt-1 pb-1 font-poetic text-5xl font-bold leading-[1.45] text-cream-100 sm:text-6xl">
+            <h1 className="pt-2 pb-1 font-poetic text-5xl font-bold leading-[1.5] text-cream-100 sm:text-6xl">
               {APP_CONFIG.appName}
             </h1>
-            <p className="font-display text-xs italic tracking-[0.2em] text-velvetGold-300/80 uppercase">
+            <p className="mt-1 font-display text-xs italic tracking-[0.2em] text-velvetGold-300/80 uppercase">
               Our Private Midnight Space
             </p>
           </div>
