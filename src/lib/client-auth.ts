@@ -2,7 +2,7 @@
 
 import { isValidPersona, type PersonaId } from '@/lib/constants';
 
-const STORAGE_AUTH_KEY = 'sahra_auth_session';
+const STORAGE_TOKEN_KEY = 'sahra_session_token';
 const STORAGE_PERSONA_KEY = 'sahra_persona';
 
 export function safeGetStorage(key: string): string | null {
@@ -64,17 +64,19 @@ export function safeClearCookie(name: string): void {
   }
 }
 
-export function persistClientAuth(persona: PersonaId): void {
-  safeSetStorage(STORAGE_AUTH_KEY, 'true');
+export function persistClientAuth(persona: PersonaId, sessionToken: string): void {
+  safeSetStorage(STORAGE_TOKEN_KEY, sessionToken);
   safeSetStorage(STORAGE_PERSONA_KEY, persona);
-  safeSetCookie('auth_session', 'true');
+  safeSetCookie('auth_session', sessionToken);
   safeSetCookie('persona', persona);
 }
 
 export function clearClientAuth(): void {
-  safeRemoveStorage(STORAGE_AUTH_KEY);
+  safeRemoveStorage(STORAGE_TOKEN_KEY);
   safeRemoveStorage(STORAGE_PERSONA_KEY);
+  safeRemoveStorage('sahra_auth_session');
   safeClearCookie('auth_session');
+  safeClearCookie('sahra_gate');
   safeClearCookie('persona');
 }
 
@@ -86,11 +88,10 @@ export function readClientPersona(): PersonaId | null {
   return null;
 }
 
-export function hasStoredClientSession(): PersonaId | null {
-  const authed =
-    safeGetStorage(STORAGE_AUTH_KEY) === 'true' ||
-    safeGetCookie('auth_session') === 'true';
-  if (!authed) return null;
+export function hasStoredClientSession(): { persona: PersonaId; token: string } | null {
+  const token = safeGetStorage(STORAGE_TOKEN_KEY) || safeGetCookie('auth_session');
+  if (!token || !token.includes('.')) return null;
   const persona = readClientPersona();
-  return persona;
+  if (!persona) return null;
+  return { persona, token };
 }

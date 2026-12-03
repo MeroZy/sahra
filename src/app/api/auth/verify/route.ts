@@ -1,98 +1,50 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { isValidPersona } from '@/lib/constants';
-
-interface AttemptRecord {
-  count: number;
-  lockedUntil: number;
-}
-
-const attemptStore = new Map<string, AttemptRecord>();
-const MAX_ATTEMPTS = 3;
-const LOCK_DURATION_MS = 5 * 60 * 1000;
-
-function getClientKey(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0]?.trim() || 'unknown';
-  }
-  return req.headers.get('x-real-ip') || 'local-client';
-}
-
-function normalizeDigits(input: string): string {
-  return input
-    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
-    .replace(/\D/g, '');
-}
-
-function isPasswordMatch(rawInput: string, configuredPassword: string): boolean {
-  const trimmedInput = rawInput.trim();
-  const trimmedTarget = configuredPassword.trim();
-
-  if (!trimmedInput || !trimmedTarget) return false;
-  if (trimmedInput === trimmedTarget) return true;
-
-  const inputDigits = normalizeDigits(trimmedInput);
-  const targetDigits = normalizeDigits(trimmedTarget);
-
-  if (!inputDigits || !targetDigits) return false;
-  if (inputDigits === targetDigits) return true;
-
-  // Support DDMMYYYY, MMDDYYYY, YYYYMMDD, and short DDMM variations for date passwords
-  const dateParts = trimmedTarget.split(/[/\-.]/).map((part) => normalizeDigits(part));
-  if (dateParts.length >= 2) {
-    const day = dateParts[0].padStart(2, '0');
-    const month = dateParts[1].padStart(2, '0');
-    const year = dateParts[2] || '';
-
-    const candidates = new Set<string>([
-      `${day}${month}`,
-      `${month}${day}`,
-      `${Number(day)}${Number(month)}`,
-    ]);
-
-    if (year.length === 4) {
-      candidates.add(`${day}${month}${year}`);
-      candidates.add(`${month}${day}${year}`);
-      candidates.add(`${year}${month}${day}`);
-    }
-
-    if (candidates.has(inputDigits)) return true;
-  }
-
-  return false;
-}
+import { isFlexibleDatePasscodeMatch } from '@/lib/date-passcode';
+import {
+  checkSlidingRateLimit,
+  clearAuthFailures,
+  getAuthLockStatus,
+  getClientIp,
+  recordAuthFailure,
+} from '@/lib/rate-limit';
+import { signToken } from '@/lib/session-token';
 
 export async function POST(req: NextRequest) {
-  const clientKey = getClientKey(req);
-  const now = Date.now();
-  const record = attemptStore.get(clientKey);
+  const ip = getClientIp(req);
 
-  if (record && record.lockedUntil > now) {
-    const remainingSeconds = Math.ceil((record.lockedUntil - now) / 1000);
+  const burst = checkSlidingRateLimit(`verify:${ip}`, 15, 60_000);
+  if (!burst.allowed) {
     return NextResponse.json(
       {
         ok: false,
-        locked: true,
-        remainingSeconds,
-        error: `استنوا شوية.. تم قفل المحاولات لمدة ${Math.ceil(remainingSeconds / 60)} دقايق`,
+        error: `طلبات كتير في وقت قصير.. استنوا ${burst.retryAfterSec} ثانية`,
       },
       { status: 429 }
     );
   }
 
-  let body: { passcode?: string; persona?: string } = {};
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: 'بيانات الدخول غير صالحة' }, { status: 400 });
+  const lock = getAuthLockStatus(ip);
+  if (lock.locked) {
+    return NextResponse.json(
+      {
+        ok: false,
+        locked: true,
+        remainingSeconds: lock.remainingSeconds,
+        error: `استنوا شوية.. تم قفل المحاولات لمدة ${Math.ceil(lock.remainingSeconds / 60)} دقايق`,
+      },
+      { status: 429 }
+    );
   }
 
-  const persona = body.persona;
-  if (!isValidPersona(persona)) {
-    return NextResponse.json(
-      { ok: false, error: 'اختاروا الأول مين داخل (بسبس ولا لولو)' },
-      { status: 400 }
-    );
+  let body: { passcode?: unknown } = {};
+  try {
+    const raw = await req.text();
+    if (raw.length > 512) {
+      return NextResponse.json({ ok: false, error: 'الطلب غير صالح' }, { status: 400 });
+    }
+    body = JSON.parse(raw) as { passcode?: unknown };
+  } catch {
+    return NextResponse.json({ ok: false, error: 'بيانات الدخول غير صالحة' }, { status: 400 });
   }
 
   const configuredPassword = process.env.SITE_PASSWORD;
@@ -103,50 +55,50 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const matched = isPasswordMatch(String(body.passcode || ''), configuredPassword);
+  const passcodeInput = typeof body.passcode === 'string' ? body.passcode : '';
+  const matched = isFlexibleDatePasscodeMatch(passcodeInput, configuredPassword);
+
+  // Small constant delay on failed check to deter timing/brute force
   if (!matched) {
-    const nextCount = (record?.lockedUntil && record.lockedUntil <= now ? 0 : record?.count || 0) + 1;
-    if (nextCount >= MAX_ATTEMPTS) {
-      attemptStore.set(clientKey, {
-        count: nextCount,
-        lockedUntil: now + LOCK_DURATION_MS,
-      });
+    await new Promise((r) => setTimeout(r, 250));
+    const result = recordAuthFailure(ip);
+    if (result.locked) {
       return NextResponse.json(
         {
           ok: false,
           locked: true,
-          remainingSeconds: LOCK_DURATION_MS / 1000,
-          error: 'غلط 3 مرات.. جربوا تاني بعد 5 دقايق',
+          remainingSeconds: result.remainingSeconds,
+          error: `محاولات غلط كتير.. القفل هيفك بعد ${Math.ceil(result.remainingSeconds / 60)} دقايق`,
         },
         { status: 429 }
       );
     }
 
-    attemptStore.set(clientKey, { count: nextCount, lockedUntil: 0 });
     return NextResponse.json(
       {
         ok: false,
-        attemptsLeft: MAX_ATTEMPTS - nextCount,
-        error: 'الكود مش مظبوط.. ركزوا شوية وجربوا تاني',
+        attemptsLeft: result.attemptsLeft,
+        error: `الكود مش مظبوط.. باقي ${result.attemptsLeft} محاولات`,
       },
       { status: 401 }
     );
   }
 
-  attemptStore.delete(clientKey);
+  clearAuthFailures(ip);
 
-  const response = NextResponse.json({ ok: true, persona });
-  const cookieMaxAge = 60 * 60 * 24 * 30; // 30 days
-  const cookieBase = {
+  const gateToken = await signToken({
+    scope: 'gate',
+    exp: Date.now() + 10 * 60 * 1000, // 10 minutes to select persona
+  });
+
+  const response = NextResponse.json({ ok: true, step: 'choose-persona' });
+  response.cookies.set('sahra_gate', gateToken, {
     path: '/',
-    maxAge: cookieMaxAge,
-    sameSite: 'lax' as const,
+    maxAge: 60 * 10,
+    sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
-    httpOnly: false,
-  };
-
-  response.cookies.set('auth_session', 'true', cookieBase);
-  response.cookies.set('persona', persona, cookieBase);
+    httpOnly: true,
+  });
 
   return response;
 }

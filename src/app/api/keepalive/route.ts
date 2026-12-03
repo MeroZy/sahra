@@ -1,9 +1,19 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import { checkSlidingRateLimit, getClientIp } from '@/lib/rate-limit';
 import { getSupabaseServerClient } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const isVercelCron = Boolean(req.headers.get('x-vercel-cron'));
+  if (!isVercelCron) {
+    const ip = getClientIp(req);
+    const limit = checkSlidingRateLimit(`keepalive:${ip}`, 6, 60_000);
+    if (!limit.allowed) {
+      return NextResponse.json({ ok: false, error: 'Too many requests' }, { status: 429 });
+    }
+  }
+
   const supabase = getSupabaseServerClient();
   if (!supabase) {
     return NextResponse.json({

@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { checkSlidingRateLimit, getClientIp } from '@/lib/rate-limit';
+import { verifyToken } from '@/lib/session-token';
 
 export interface CinemaSearchResult {
   id: string;
@@ -10,12 +12,22 @@ export interface CinemaSearchResult {
 }
 
 export async function GET(req: NextRequest) {
-  const authed = req.cookies.get('auth_session')?.value === 'true';
-  if (!authed) {
+  const sessionToken = req.cookies.get('auth_session')?.value;
+  const session = await verifyToken(sessionToken, 'session');
+  if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const query = req.nextUrl.searchParams.get('q')?.trim() || '';
+  const ip = getClientIp(req);
+  const limit = checkSlidingRateLimit(`cinema:${ip}`, 25, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'بحث كتير في نفس الدقيقة.. استنوا لحظة' },
+      { status: 429 }
+    );
+  }
+
+  const query = (req.nextUrl.searchParams.get('q')?.trim() || '').slice(0, 80);
   if (query.length < 2) {
     return NextResponse.json({ results: [] });
   }
