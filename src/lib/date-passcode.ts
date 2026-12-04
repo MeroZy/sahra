@@ -48,7 +48,7 @@ export function isFlexibleDatePasscodeMatch(
   const mm = String(month).padStart(2, '0');
   const lower = input.toLowerCase().replace(/\s+/g, ' ');
 
-  // 1. Check natural text month formats (e.g. "12 سبتمبر", "12 sep", "sep 12")
+  // 1. Check natural text month formats (e.g. DD <Month>)
   const monthNames = MONTH_ALIASES[month] || [];
   const hasMonthWord = monthNames.some((alias) => lower.includes(alias));
   const numberTokens = (lower.match(/\d+/g) || []).map((n) => parseInt(n, 10));
@@ -60,7 +60,7 @@ export function isFlexibleDatePasscodeMatch(
     }
   }
 
-  // 2. Check separated numbers (e.g. "12/9", "12-09", "12.9", "12 9", "9/12", "12/09/2003", "2003-09-12")
+  // 2. Check separated numbers (e.g. D/M, DD-MM, DD/MM/YYYY, YYYY-MM-DD)
   if (numberTokens.length === 2) {
     const [a, b] = numberTokens;
     if ((a === day && b === month) || (a === month && b === day)) {
@@ -82,7 +82,7 @@ export function isFlexibleDatePasscodeMatch(
     }
   }
 
-  // 3. Check compact digit strings (e.g. "1209", "129", "0912", "12092003", "20030912")
+  // 3. Check compact digit strings (e.g. DDMM, DDM, MMDD, DDMMYYYY, YYYYMMDD)
   const digitsOnly = input.replace(/\D/g, '');
   if (!digitsOnly) return false;
 

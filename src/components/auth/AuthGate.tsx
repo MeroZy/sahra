@@ -247,7 +247,7 @@ export function AuthGate() {
 
                 {showHint && (
                   <p className="mb-3 rounded-xl border border-velvetGold-400/30 bg-velvetGold-400/10 px-3 py-2 text-xs text-velvetGold-300">
-                    أجمل يوم في السنة.. اليوم اللي نورت فيه لولو الدنيا (اكتبيه بأي صيغة: 12/09 أو 12-9 أو 12 سبتمبر)
+                    أجمل يوم في السنة.. اليوم اللي نورت فيه لولو الدنيا (اليوم والشهر بأي صيغة)
                   </p>
                 )}
 
@@ -260,7 +260,7 @@ export function AuthGate() {
                       setError(null);
                       setPasscode(e.target.value);
                     }}
-                    placeholder="اكتبوا التاريخ بأي صيغة (مثلاً 12/09 أو 12 سبتمبر)"
+                    placeholder="اكتبوا التاريخ السري بأي صيغة..."
                     autoComplete="off"
                     className="w-full rounded-2xl border border-roseGold-400/25 bg-espresso-950/75 px-4 py-3 text-center font-sans text-base font-semibold text-cream-100 placeholder:text-xs placeholder:font-normal placeholder:text-cream-600 focus:border-roseGold-400/60 focus:outline-none"
                   />
